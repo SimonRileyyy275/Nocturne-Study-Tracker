@@ -1,0 +1,27 @@
+[package]
+name = "nocturne"
+version = "1.0.0"
+description = "Nocturne — dark-mode Pomodoro study timer and to-do list"
+authors = ["Nocturne"]
+edition = "2021"
+
+[lib]
+name = "nocturne_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "Nocturne"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows = { version = "0.62", features = [
+  "Media_Control",
+  "Win32_UI_Input_KeyboardAndMouse",
+] }

@@ -1,0 +1,17 @@
+{
+  "name": "nocturne",
+  "version": "1.0.0",
+  "description": "Nocturne — dark-mode Pomodoro study timer and to-do list desktop app for macOS",
+  "private": true,
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.2.0",
+    "@tauri-apps/plugin-notification": "^2.2.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}

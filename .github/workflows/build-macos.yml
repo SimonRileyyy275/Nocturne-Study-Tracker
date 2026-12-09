@@ -1,0 +1,51 @@
+name: Build Nocturne (macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "Nocturne-macOS/**"
+      - ".github/workflows/build-macos.yml"
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: Nocturne-macOS
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Rust & Universal Apple targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Build Universal macOS .app and .dmg
+        run: npx tauri build --target universal-apple-darwin
+
+      - name: Ad-hoc sign Nocturne.app
+        run: |
+          APP_PATH="src-tauri/target/universal-apple-darwin/release/bundle/macos/Nocturne.app"
+          if [ -d "$APP_PATH" ]; then
+            codesign --force --deep --sign - "$APP_PATH"
+          fi
+
+      - name: Upload macOS .app and .dmg artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nocturne-macOS
+          path: |
+            Nocturne-macOS/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            Nocturne-macOS/src-tauri/target/universal-apple-darwin/release/bundle/macos/Nocturne.app
+          if-no-files-found: warn
