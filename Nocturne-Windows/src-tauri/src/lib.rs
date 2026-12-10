@@ -1,6 +1,9 @@
 use serde::Serialize;
+use std::io::{Read, Write};
+use std::net::TcpListener;
 use std::process::Command;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 use tauri::{
     menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -172,13 +175,75 @@ fn control_media(action: String) -> Result<bool, String> {
 #[tauri::command]
 fn open_external_url(url: String) -> Result<(), String> {
     let trimmed = url.trim();
-    if !(trimmed.starts_with("https://open.spotify.com/") || trimmed.starts_with("spotify:")) {
+    if !(trimmed.starts_with("https://open.spotify.com/")
+        || trimmed.starts_with("https://accounts.spotify.com/")
+        || trimmed.starts_with("spotify:"))
+    {
         return Err("Only Spotify URLs or spotify: URIs are allowed".to_string());
     }
     Command::new("explorer.exe")
         .arg(trimmed)
         .spawn()
         .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+fn start_spotify_oauth<R: Runtime>(app: AppHandle<R>, auth_url: String) -> Result<(), String> {
+    let trimmed = auth_url.trim().to_string();
+    if !trimmed.starts_with("https://accounts.spotify.com/authorize") {
+        return Err("Invalid Spotify authorization URL".to_string());
+    }
+
+    let listener = TcpListener::bind("127.0.0.1:43821")
+        .map_err(|e| format!("Could not start local OAuth callback server on port 43821: {e}"))?;
+    let _ = listener.set_nonblocking(true);
+
+    Command::new("explorer.exe")
+        .arg(&trimmed)
+        .spawn()
+        .map_err(|e| format!("Failed to open browser: {e}"))?;
+
+    std::thread::spawn(move || {
+        let deadline = Instant::now() + Duration::from_secs(180);
+        while Instant::now() < deadline {
+            match listener.accept() {
+                Ok((mut stream, _)) => {
+                    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+                    let mut buf = [0u8; 4096];
+                    let n = stream.read(&mut buf).unwrap_or(0);
+                    let req = String::from_utf8_lossy(&buf[..n]);
+                    let path = req
+                        .lines()
+                        .next()
+                        .and_then(|line| line.split_whitespace().nth(1))
+                        .unwrap_or("/");
+
+                    if path.starts_with("/callback") {
+                        let callback_url = format!("http://127.0.0.1:43821{path}");
+                        let body = "<!doctype html><html><body style=\"background:#0b0e14;color:#e6ebf5;font-family:system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0;\"><div style=\"text-align:center;padding:28px;border:1px solid #252e40;border-radius:16px;background:#131822;\"><h2 style=\"margin:0 0 8px;color:#1db954;\">Spotify Connected</h2><p style=\"margin:0;color:#8b95a8;\">You can close this tab and return to Nocturne.</p></div></body></html>";
+                        let response = format!(
+                            "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                            body.len(),
+                            body
+                        );
+                        let _ = stream.write_all(response.as_bytes());
+                        let _ = stream.flush();
+                        let _ = app.emit("spotify-oauth-callback", callback_url);
+                        focus_main_window(&app);
+                        break;
+                    } else {
+                        let _ = stream.write_all(b"HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+                    }
+                }
+                Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(Duration::from_millis(120));
+                }
+                Err(_) => break,
+            }
+        }
+    });
+
     Ok(())
 }
 
@@ -321,7 +386,8 @@ pub fn run() {
             set_always_on_top,
             get_media_status,
             control_media,
-            open_external_url
+            open_external_url,
+            start_spotify_oauth
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

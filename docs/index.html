@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nocturne — Dark-Mode Pomodoro Study Timer &amp; To-Do App</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-2: #19202d;
+      --border: #252e40;
+      --text: #e6ebf5;
+      --text-muted: #8b95a8;
+      --text-dim: #5e687c;
+      --accent: #f45d48;
+      --accent-soft: rgba(244, 93, 72, 0.14);
+      --accent-glow: rgba(244, 93, 72, 0.28);
+      --success: #34d399;
+      --radius: 18px;
+      --shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(950px 520px at 18% -5%, var(--accent-soft), transparent 60%),
+        radial-gradient(750px 460px at 88% 20%, rgba(129, 140, 248, 0.09), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Navbar */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.08rem;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-cta {
+      padding: 8px 15px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text) !important;
+      font-weight: 600;
+      transition: border-color 180ms ease, background 180ms ease;
+    }
+
+    .nav-cta:hover {
+      border-color: var(--accent);
+      background: #202838;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 60px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    @media (max-width: 880px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 24px;
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 550;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 1.04rem;
+      color: var(--text-muted);
+      max-width: 52ch;
+      margin-bottom: 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #0b0e14;
+      font-weight: 700;
+      font-size: 0.95rem;
+      box-shadow: 0 10px 26px var(--accent-glow);
+      transition: transform 140ms ease, filter 180ms ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: background 180ms ease, border-color 180ms ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-2);
+      border-color: #3a4661;
+    }
+
+    .meta-note {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    /* Interactive Preview Mockup */
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .preview-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .preview-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .preview-ring {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      display: grid;
+      place-items: center;
+    }
+
+    .preview-ring svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .preview-time {
+      font-size: 2.7rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .preview-sub {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .theme-pills {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .theme-pill {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 140ms ease;
+    }
+
+    .theme-pill:hover {
+      transform: scale(1.18);
+    }
+
+    .preview-task {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+    }
+
+    .preview-task span:first-child {
+      color: var(--text-dim);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 650;
+    }
+
+    /* Sections */
+    .section {
+      padding: 46px 0;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      font-size: 1.7rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .features-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-badge {
+      display: inline-block;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 650;
+      margin-bottom: 2px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.02rem;
+      font-weight: 650;
+    }
+
+    .feature-card p {
+      font-size: 0.89rem;
+      color: var(--text-muted);
+    }
+
+    /* Download Section */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .download-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .download-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .download-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .download-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .download-note {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: 8px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+      padding: 26px 0 36px;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <a class="brand" href="./index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Nocturne</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/SimonRileyyy275/Nocturne-Study-Tracker" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-cta" href="./app.html">Open Web App</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span></span>v1.0 · Web, Windows &amp; macOS</div>
+        <h1>Study in the dark, with <em>focus</em> and rhythm.</h1>
+        <p>
+          Nocturne combines a precision Pomodoro timer, Ring / 3D Flip / Pendulum clocks with
+          mechanical sounds, a Study Tasks list, 6 dark themes, and a Spotify &amp; ambience side panel.
+        </p>
+        <div class="cta-row">
+          <a class="btn-primary" href="./app.html">
+            <span>Launch Web App</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="btn-secondary" href="#download">Download Desktop App</a>
+        </div>
+        <div class="meta-note">Runs directly in your browser with local persistence, or natively via Tauri v2.</div>
+      </div>
+
+      <div class="preview-card" aria-label="Interactive Nocturne preview">
+        <div class="preview-top">
+          <div class="preview-dots"><span></span><span></span><span></span></div>
+          <span>Nocturne Preview</span>
+        </div>
+
+        <div class="preview-ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="86" fill="none" stroke="#19202d" stroke-width="8"></circle>
+            <circle id="previewArc" cx="100" cy="100" r="86" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="135"></circle>
+          </svg>
+          <div>
+            <div class="preview-time">25:00</div>
+            <div class="preview-sub">Focus Session</div>
+          </div>
+        </div>
+
+        <div class="theme-pills" title="Try accent colors">
+          <button class="theme-pill" type="button" style="background:#f45d48" data-color="#f45d48" data-soft="rgba(244,93,72,0.14)" data-glow="rgba(244,93,72,0.28)" aria-label="Obsidian theme"></button>
+          <button class="theme-pill" type="button" style="background:#818cf8" data-color="#818cf8" data-soft="rgba(129,140,248,0.16)" data-glow="rgba(129,140,248,0.28)" aria-label="Midnight theme"></button>
+          <button class="theme-pill" type="button" style="background:#34d399" data-color="#34d399" data-soft="rgba(52,211,153,0.15)" data-glow="rgba(52,211,153,0.26)" aria-label="Forest theme"></button>
+          <button class="theme-pill" type="button" style="background:#f59e0b" data-color="#f59e0b" data-soft="rgba(245,158,11,0.15)" data-glow="rgba(245,158,11,0.27)" aria-label="Amber theme"></button>
+          <button class="theme-pill" type="button" style="background:#fb7185" data-color="#fb7185" data-soft="rgba(251,113,133,0.15)" data-glow="rgba(251,113,133,0.27)" aria-label="Rose theme"></button>
+          <button class="theme-pill" type="button" style="background:#38bdf8" data-color="#38bdf8" data-soft="rgba(56,189,248,0.15)" data-glow="rgba(56,189,248,0.26)" aria-label="Arctic theme"></button>
+        </div>
+
+        <div class="preview-task">
+          <span>Studying</span>
+          <strong>Linear Algebra · 1/3</strong>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="section-head">
+        <h2>Everything built for deep study</h2>
+        <p>Zero bloat, zero accounts required—your tasks and preferences stay on your device.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card">
+          <span class="feature-badge">Clocks</span>
+          <h3>Ring, 3D Flip &amp; Pendulum</h3>
+          <p>Switch between a clean progress ring, a 3D split-flap flip clock, or a traditional pendulum dial with synthesized mechanical sounds.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-badge">Timer</span>
+          <h3>Click-to-Edit &amp; Cycles</h3>
+          <p>Focus, Short Break, and Long Break modes with 4-session cycle dots, daily session tracking, and inline time editing.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-badge">Tasks</span>
+          <h3>Study To-Do List</h3>
+          <p>Pin any task as your active study focus, track completed vs. estimated Pomodoros, double-click to edit, and filter by status.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-badge">Music</span>
+          <h3>Spotify &amp; Ambience Panel</h3>
+          <p>Embed any Spotify playlist, album, or track, control Spotify/media playback on desktop, or play offline Brown Noise, Rain, and Warm Hum.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-badge">Themes</span>
+          <h3>6 Dark Color Palettes</h3>
+          <p>Pick between Obsidian, Midnight, Forest, Amber, Rose, and Arctic—each crafted for comfortable late-night focus.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-badge">Desktop</span>
+          <h3>Always-on-Top &amp; Tray</h3>
+          <p>Pin the desktop window above your notes and view live countdown status right from the Windows System Tray or macOS Menu Bar.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <div class="section-head">
+        <h2>Use on the Web or Desktop</h2>
+        <p>Launch instantly in your browser or grab the native Tauri v2 desktop builds.</p>
+      </div>
+      <div class="download-grid">
+        <div class="download-card">
+          <div>
+            <h3>Windows Desktop App</h3>
+            <p>Standalone portable executable (`Nocturne.exe`) with system tray controls, Always-on-Top pin, and Windows media controls.</p>
+            <div class="download-note">Signed with a local self-signed certificate (`NocturneCodeSign.cer` included in `Nocturne-Windows/certs/`).</div>
+          </div>
+          <div>
+            <a class="btn-secondary" href="https://github.com/SimonRileyyy275/Nocturne-Study-Tracker/raw/main/Nocturne-Windows/Nocturne.exe">Download Nocturne.exe</a>
+          </div>
+        </div>
+
+        <div class="download-card">
+          <div>
+            <h3>macOS Universal App</h3>
+            <p>Universal Apple Silicon + Intel build (`.app` / `.dmg`) with live countdown in the macOS Menu Bar and Spotify/Apple Music controls.</p>
+            <div class="download-note">Built automatically via GitHub Actions (`Build Nocturne (macOS)`) or locally with `./build-macos.sh`.</div>
+          </div>
+          <div>
+            <a class="btn-secondary" href="https://github.com/SimonRileyyy275/Nocturne-Study-Tracker/actions">Get macOS Build on GitHub Actions</a>
+          </div>
+        </div>
+
+        <div class="download-card">
+          <div>
+            <h3>Android &amp; iOS Mobile App</h3>
+            <p>Native Capacitor mobile build with bottom tab navigation, local session notifications, haptic feedback, and Spotify OAuth PKCE account sync.</p>
+            <div class="download-note">Built via GitHub Actions (`Build Nocturne (Android)` / `Build Nocturne (iOS)`) from `Nocturne-Mobile/`.</div>
+          </div>
+          <div>
+            <a class="btn-secondary" href="https://github.com/SimonRileyyy275/Nocturne-Study-Tracker/actions">Get Mobile Builds on GitHub Actions</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Nocturne · Built with Tauri v2 &amp; Rust</span>
+      <span>
+        <a href="./app.html">Web App</a> ·
+        <a href="https://github.com/SimonRileyyy275/Nocturne-Study-Tracker" target="_blank" rel="noopener">GitHub Repository</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll(".theme-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        const root = document.documentElement;
+        root.style.setProperty("--accent", pill.dataset.color);
+        root.style.setProperty("--accent-soft", pill.dataset.soft);
+        root.style.setProperty("--accent-glow", pill.dataset.glow);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1439,6 +1439,158 @@
       gap: 8px;
     }
 
+    .spotify-profile-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spotify-profile-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .spotify-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: rgba(29, 185, 84, 0.14);
+      border: 1px solid #1db954;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #1db954;
+      flex-shrink: 0;
+    }
+
+    .spotify-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spotify-tier {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tier-pill {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(29, 185, 84, 0.14);
+      color: #1db954;
+      font-weight: 600;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+    }
+
+    .btn-spotify {
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #1db954;
+      color: #06140b;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      transition: filter var(--transition);
+    }
+
+    .btn-spotify:hover {
+      filter: brightness(1.07);
+    }
+
+    .spotify-setup-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .redirect-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 7px;
+    }
+
+    .redirect-code {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.7rem;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .playlist-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .playlist-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 7px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .playlist-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 5px;
+      object-fit: cover;
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .playlist-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .playlist-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .playlist-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
     .ambient-row {
       display: flex;
       align-items: center;
@@ -1838,6 +1990,60 @@
           <button id="closeMusicBtn" class="mini-btn" type="button" title="Close Music panel" aria-label="Close Music panel">âœ•</button>
         </div>
 
+        <!-- Connect Spotify Account (OAuth PKCE) -->
+        <div class="music-section">
+          <div class="section-label">
+            <span>Spotify Account</span>
+            <div style="display: flex; gap: 5px;">
+              <button id="toggleSpotifySetupBtn" class="btn-compact" type="button" style="padding: 2px 7px; font-size: 0.71rem;">Setup</button>
+              <button id="spotifyDisconnectBtn" class="btn-compact" type="button" style="padding: 2px 7px; font-size: 0.71rem; display: none;">Disconnect</button>
+            </div>
+          </div>
+
+          <div id="spotifyDisconnectedView" style="display: flex; flex-direction: column; gap: 7px;">
+            <button id="spotifyConnectBtn" class="btn-spotify" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.5 17.31a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.15a.75.75 0 0 1-.33-1.46c4.57-1.04 8.49-.59 11.66 1.34a.75.75 0 0 1 .25 1.02zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 1 1-.55-1.79c4.36-1.32 9.78-.68 13.5 1.6a.94.94 0 0 1 .31 1.28zm.13-3.4c-3.87-2.3-10.26-2.51-13.95-1.39a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.3-1.04 15.75 1.6a1.12 1.12 0 0 1-1.15 1.94z"/>
+              </svg>
+              <span>Connect Spotify Account</span>
+            </button>
+          </div>
+
+          <div id="spotifyConnectedView" style="display: none; flex-direction: column; gap: 8px;">
+            <div class="spotify-profile-row">
+              <div class="spotify-profile-info">
+                <img id="spotifyAvatarImg" class="spotify-avatar" alt="" style="display: none;" />
+                <div id="spotifyAvatarFallback" class="spotify-avatar">S</div>
+                <div style="min-width: 0;">
+                  <div id="spotifyUserName" class="spotify-name">Spotify User</div>
+                  <div class="spotify-tier">
+                    <span id="spotifyTierBadge" class="tier-pill">Connected</span>
+                    <span id="spotifyDeviceLabel">Ready</span>
+                  </div>
+                </div>
+              </div>
+              <button id="spotifyRefreshBtn" class="btn-compact" type="button" style="padding: 3px 8px; font-size: 0.72rem;">Sync</button>
+            </div>
+            <div class="section-label" style="margin-top: 2px;">
+              <span>Your Playlists</span>
+              <span id="playlistCountLabel" style="color: var(--text-muted);">0</span>
+            </div>
+            <div id="spotifyPlaylistList" class="playlist-list"></div>
+          </div>
+
+          <div id="spotifySetupBox" class="spotify-setup-box" style="display: none;">
+            <div>Add this Redirect URI in <strong>developer.spotify.com</strong>:</div>
+            <div class="redirect-row">
+              <span id="spotifyRedirectUriText" class="redirect-code"></span>
+              <button id="copyRedirectBtn" class="btn-compact" type="button" style="padding: 2px 7px; font-size: 0.7rem;">Copy</button>
+            </div>
+            <div class="spotify-form">
+              <input id="spotifyClientIdInput" class="spotify-input" type="text" placeholder="Spotify Client ID..." autocomplete="off" />
+              <button id="saveClientIdBtn" class="btn-compact" type="button">Save</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Spotify / System Media Playback Controls -->
         <div class="music-section">
           <div class="section-label">
@@ -1975,6 +2181,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/spotify-oauth.js"></script>
   <script>
     (() => {
       const STORAGE_KEY = "nocturne_study_state_v1";
@@ -2096,6 +2303,25 @@
       const spotifyEmbedWrap = document.getElementById("spotifyEmbedWrap");
       const spotifyIframe = document.getElementById("spotifyIframe");
       const spotifyPresets = [...document.querySelectorAll("[data-spotify]")];
+      const toggleSpotifySetupBtn = document.getElementById("toggleSpotifySetupBtn");
+      const spotifySetupBox = document.getElementById("spotifySetupBox");
+      const spotifyRedirectUriText = document.getElementById("spotifyRedirectUriText");
+      const copyRedirectBtn = document.getElementById("copyRedirectBtn");
+      const spotifyClientIdInput = document.getElementById("spotifyClientIdInput");
+      const saveClientIdBtn = document.getElementById("saveClientIdBtn");
+      const spotifyDisconnectedView = document.getElementById("spotifyDisconnectedView");
+      const spotifyConnectedView = document.getElementById("spotifyConnectedView");
+      const spotifyConnectBtn = document.getElementById("spotifyConnectBtn");
+      const spotifyDisconnectBtn = document.getElementById("spotifyDisconnectBtn");
+      const spotifyRefreshBtn = document.getElementById("spotifyRefreshBtn");
+      const spotifyAvatarImg = document.getElementById("spotifyAvatarImg");
+      const spotifyAvatarFallback = document.getElementById("spotifyAvatarFallback");
+      const spotifyUserName = document.getElementById("spotifyUserName");
+      const spotifyTierBadge = document.getElementById("spotifyTierBadge");
+      const spotifyDeviceLabel = document.getElementById("spotifyDeviceLabel");
+      const playlistCountLabel = document.getElementById("playlistCountLabel");
+      const spotifyPlaylistList = document.getElementById("spotifyPlaylistList");
+      const SpotifySDK = window.NocturneSpotify;
       const ambientChips = [...document.querySelectorAll(".ambient-chip")];
       const ambientToggleBtn = document.getElementById("ambientToggleBtn");
       const ambientVol = document.getElementById("ambientVol");
@@ -2821,26 +3047,192 @@
       }
 
       async function refreshMediaStatus() {
-        if (!invoke || !state.musicOpen) return;
-        try {
-          const status = await invoke("get_media_status");
-          if (status?.connected) {
-            spotifyStatusDot.classList.toggle("live", Boolean(status.is_spotify));
-            mediaSourceLabel.textContent = status.is_spotify ? "Spotify Connected" : "Apple Music";
-            nowPlayingTitle.textContent = status.title || "Media active";
-            nowPlayingArtist.textContent = status.artist || (status.playing ? "Playing" : "Paused");
-            renderPlayIcon(Boolean(status.playing));
-          } else {
-            spotifyStatusDot.classList.remove("live");
-            mediaSourceLabel.textContent = "Spotify / Media Controls";
-            nowPlayingTitle.textContent = "No active playback";
-            nowPlayingArtist.textContent = "Open Spotify or Apple Music, or link a playlist below";
-            renderPlayIcon(false);
+        if (!state.musicOpen) return;
+        let localConnected = false;
+        if (invoke) {
+          try {
+            const status = await invoke("get_media_status");
+            if (status?.connected) {
+              localConnected = true;
+              spotifyStatusDot.classList.toggle("live", Boolean(status.is_spotify || SpotifySDK?.isConnected()));
+              mediaSourceLabel.textContent = status.is_spotify ? "Spotify Connected" : "Apple Music";
+              nowPlayingTitle.textContent = status.title || "Media active";
+              nowPlayingArtist.textContent = status.artist || (status.playing ? "Playing" : "Paused");
+              renderPlayIcon(Boolean(status.playing));
+            }
+          } catch {
+            // Ignore local status errors
           }
-        } catch {
-          // Ignore status errors
+        }
+        if (!localConnected && SpotifySDK?.isConnected()) {
+          try {
+            const pb = await SpotifySDK.fetchPlaybackState();
+            if (pb && pb.item) {
+              spotifyStatusDot.classList.add("live");
+              mediaSourceLabel.textContent = "Spotify Account";
+              nowPlayingTitle.textContent = pb.item.name || "Playing";
+              nowPlayingArtist.textContent = (pb.item.artists || []).map((a) => a.name).join(", ");
+              spotifyDeviceLabel.textContent = pb.device?.name ? `on ${pb.device.name}` : "Active";
+              renderPlayIcon(Boolean(pb.is_playing));
+              return;
+            }
+          } catch {
+            // Ignore Web API playback poll error
+          }
+        }
+        if (!localConnected) {
+          spotifyStatusDot.classList.toggle("live", Boolean(SpotifySDK?.isConnected()));
+          mediaSourceLabel.textContent = SpotifySDK?.isConnected() ? "Spotify Account" : "Spotify / Media Controls";
+          nowPlayingTitle.textContent = "No active playback";
+          nowPlayingArtist.textContent = SpotifySDK?.isConnected()
+            ? "Pick a playlist above or start Spotify"
+            : "Open Spotify or Apple Music, or connect your account above";
+          renderPlayIcon(false);
         }
       }
+
+      function renderSpotifySetupState() {
+        if (!SpotifySDK) return;
+        spotifyRedirectUriText.textContent = SpotifySDK.getRedirectUri();
+        spotifyClientIdInput.value = SpotifySDK.getClientId();
+      }
+
+      function renderSpotifyAccountUI() {
+        if (!SpotifySDK) return;
+        const auth = SpotifySDK.loadAuth();
+        const connected = Boolean(auth && (auth.accessToken || auth.refreshToken));
+        spotifyStatusDot.classList.toggle("live", connected);
+        spotifyDisconnectedView.style.display = connected ? "none" : "flex";
+        spotifyConnectedView.style.display = connected ? "flex" : "none";
+        spotifyDisconnectBtn.style.display = connected ? "inline-block" : "none";
+
+        if (connected && auth.profile) {
+          const name = auth.profile.display_name || auth.profile.id || "Spotify User";
+          spotifyUserName.textContent = name;
+          spotifyTierBadge.textContent = auth.profile.product === "premium" ? "Premium" : "Free";
+          const imgUrl = auth.profile.images?.[0]?.url;
+          if (imgUrl) {
+            spotifyAvatarImg.src = imgUrl;
+            spotifyAvatarImg.style.display = "block";
+            spotifyAvatarFallback.style.display = "none";
+          } else {
+            spotifyAvatarImg.style.display = "none";
+            spotifyAvatarFallback.style.display = "inline-flex";
+            spotifyAvatarFallback.textContent = name.charAt(0).toUpperCase();
+          }
+        }
+      }
+
+      async function loadSpotifyPlaylists() {
+        if (!SpotifySDK?.isConnected()) return;
+        try {
+          const items = await SpotifySDK.fetchUserPlaylists(20);
+          playlistCountLabel.textContent = String(items.length);
+          spotifyPlaylistList.innerHTML = "";
+          items.forEach((pl) => {
+            const row = document.createElement("div");
+            row.className = "playlist-row";
+            const img = document.createElement("img");
+            img.className = "playlist-thumb";
+            img.alt = "";
+            if (pl.images?.[0]?.url) img.src = pl.images[0].url;
+            row.appendChild(img);
+
+            const meta = document.createElement("div");
+            meta.className = "playlist-meta";
+            const nameEl = document.createElement("div");
+            nameEl.className = "playlist-name";
+            nameEl.textContent = pl.name || "Untitled Playlist";
+            const subEl = document.createElement("div");
+            subEl.className = "playlist-sub";
+            subEl.textContent = `${pl.tracks?.total ?? 0} tracks`;
+            meta.appendChild(nameEl);
+            meta.appendChild(subEl);
+            row.appendChild(meta);
+
+            const playBtn = document.createElement("button");
+            playBtn.type = "button";
+            playBtn.className = "btn-compact";
+            playBtn.style.padding = "3px 8px";
+            playBtn.style.fontSize = "0.72rem";
+            playBtn.textContent = "Play";
+            playBtn.addEventListener("click", async () => {
+              const url = pl.external_urls?.spotify || "";
+              if (url) {
+                state.spotifyLink = url;
+                saveState();
+                renderSpotifyLink();
+              }
+              try {
+                await SpotifySDK.playContext(pl.uri);
+                setTimeout(refreshMediaStatus, 500);
+                showToast(`Playing ${pl.name}`);
+              } catch (err) {
+                showToast(err.status === 403 ? "Loaded in player (remote play requires Premium)" : "Loaded playlist in player");
+              }
+            });
+            row.appendChild(playBtn);
+            spotifyPlaylistList.appendChild(row);
+          });
+        } catch {
+          // Ignore playlist fetch error
+        }
+      }
+
+      async function syncConnectedSpotify() {
+        renderSpotifyAccountUI();
+        if (SpotifySDK?.isConnected()) {
+          await loadSpotifyPlaylists();
+          await refreshMediaStatus();
+        }
+      }
+
+      toggleSpotifySetupBtn.addEventListener("click", () => {
+        const show = spotifySetupBox.style.display === "none";
+        spotifySetupBox.style.display = show ? "flex" : "none";
+        renderSpotifySetupState();
+      });
+
+      copyRedirectBtn.addEventListener("click", async () => {
+        const uri = SpotifySDK.getRedirectUri();
+        try {
+          await navigator.clipboard.writeText(uri);
+          showToast("Redirect URI copied");
+        } catch {
+          showToast(uri);
+        }
+      });
+
+      saveClientIdBtn.addEventListener("click", () => {
+        const val = spotifyClientIdInput.value.trim();
+        SpotifySDK.setClientId(val);
+        showToast(val ? "Spotify Client ID saved" : "Client ID cleared");
+      });
+
+      spotifyConnectBtn.addEventListener("click", async () => {
+        const clientId = SpotifySDK.getClientId() || spotifyClientIdInput.value.trim();
+        if (!clientId) {
+          spotifySetupBox.style.display = "flex";
+          renderSpotifySetupState();
+          spotifyClientIdInput.focus();
+          showToast("Enter your Spotify Client ID first");
+          return;
+        }
+        try {
+          await SpotifySDK.startLogin(clientId);
+        } catch (err) {
+          showToast(err.message || "Could not start Spotify sign-in");
+        }
+      });
+
+      spotifyDisconnectBtn.addEventListener("click", () => {
+        SpotifySDK.clearAuth();
+        spotifyPlaylistList.innerHTML = "";
+        syncConnectedSpotify();
+        showToast("Spotify account disconnected");
+      });
+
+      spotifyRefreshBtn.addEventListener("click", () => syncConnectedSpotify());
 
       function setMusicOpen(open) {
         state.musicOpen = open;
@@ -2864,16 +3256,26 @@
       closeMusicBtn.addEventListener("click", () => setMusicOpen(false));
 
       async function sendMediaControl(action) {
-        if (!invoke) {
-          showToast("Media controls require the desktop app");
-          return;
+        if (invoke) {
+          try {
+            await invoke("control_media", { action });
+            setTimeout(refreshMediaStatus, 250);
+            return;
+          } catch {
+            // Fall through to Spotify Web API if connected
+          }
         }
-        try {
-          await invoke("control_media", { action });
-          setTimeout(refreshMediaStatus, 250);
-        } catch {
-          showToast("Could not reach system media player");
+        if (SpotifySDK?.isConnected()) {
+          try {
+            await SpotifySDK.controlPlayback(action);
+            setTimeout(refreshMediaStatus, 350);
+            return;
+          } catch (err) {
+            showToast(err.status === 403 ? "Remote playback requires Spotify Premium" : (err.message || "Spotify playback error"));
+            return;
+          }
         }
+        showToast("Open Spotify or connect your Spotify account");
       }
 
       mediaPrevBtn.addEventListener("click", () => sendMediaControl("prev"));
@@ -3292,7 +3694,7 @@
         toggleTimer();
       });
 
-      // Listen for Tauri system tray events
+      // Listen for Tauri system tray & Spotify OAuth events
       if (listen) {
         listen("tray-toggle-timer", () => toggleTimer());
         listen("tray-reset-timer", () => resetTimer());
@@ -3300,6 +3702,18 @@
           state.alwaysOnTop = Boolean(event.payload);
           renderPinState();
           saveState();
+        });
+        listen("spotify-oauth-callback", async (event) => {
+          try {
+            const res = await SpotifySDK.handleCallbackUrl(String(event.payload || ""));
+            if (res.handled) {
+              spotifySetupBox.style.display = "none";
+              await syncConnectedSpotify();
+              showToast("Spotify account connected!");
+            }
+          } catch (err) {
+            showToast(err.message || "Spotify login failed");
+          }
         });
       }
 
@@ -3309,8 +3723,10 @@
       applyClockStyle(state.clockStyle);
       renderTodos();
       renderTimer();
+      renderSpotifySetupState();
       renderSpotifyLink();
       renderAmbientChips();
+      syncConnectedSpotify();
       setMusicOpen(state.musicOpen);
       if (state.alwaysOnTop) {
         applyAlwaysOnTop(true);

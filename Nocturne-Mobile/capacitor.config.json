@@ -1,0 +1,26 @@
+{
+  "appId": "com.nocturne.study",
+  "appName": "Nocturne",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "allowNavigation": [
+      "open.spotify.com",
+      "accounts.spotify.com",
+      "*.scdn.co"
+    ]
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#f45d48",
+      "sound": "default"
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "DARK",
+      "backgroundColor": "#0b0e14"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+name: Build Nocturne (iOS)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "Nocturne-Mobile/**"
+      - ".github/workflows/build-ios.yml"
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: Nocturne-Mobile
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Nocturne-Mobile/package-lock.json
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Build iOS App (Unsigned)
+        working-directory: Nocturne-Mobile/ios/App
+        run: |
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Package Unsigned IPA
+        working-directory: Nocturne-Mobile/ios/App
+        run: |
+          mkdir -p build/Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app build/Payload/Nocturne.app
+          cd build && zip -r Nocturne-iOS-unsigned.ipa Payload
+
+      - name: Upload iOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nocturne-iOS
+          path: |
+            Nocturne-Mobile/ios/App/build/Nocturne-iOS-unsigned.ipa
+            Nocturne-Mobile/ios/App/build/Build/Products/Release-iphoneos/App.app
+          if-no-files-found: warn
