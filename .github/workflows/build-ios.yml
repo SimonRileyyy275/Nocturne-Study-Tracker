@@ -20,13 +20,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Install npm dependencies
-        run: npm install
+        run: npm ci
 
       - name: Sync Capacitor iOS
         run: ./node_modules/.bin/cap sync ios
